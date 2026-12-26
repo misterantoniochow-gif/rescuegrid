@@ -52,9 +52,9 @@ A surge can tie up several units together. Independent busy probabilities could 
 
 Open index.html in a modern browser. Press Reset, select Balance under Optimization goal and open Analysis. No installation or login is needed. REPORT.md includes a worked example. README.md explains the optional Node.js and Python checks.
 
-### Credits and AI disclosure
+### Methods and credits
 
-OpenAI Codex proposed the modeling approach and generated the synthetic inputs, model, simulator, interface, artwork, verification scripts and draft write-up. Codex ran the automated checks, including the alternative Python calculation, probability bounds and seeded Monte Carlo comparison. Both implementations were AI-authored. The project uses standard facility location methods, breadth-first search and Tommy Ettinger’s Mulberry32 random number generator. All geography and demand are synthetic.
+The project uses standard facility location methods, breadth-first search and Tommy Ettinger’s Mulberry32 random number generator. All geography and demand are synthetic. See [the report](REPORT.md) for the verification procedure, limitations and credits.
 
 ---
 
