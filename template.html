@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RescueGrid · Ambulance placement simulator</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16243b;--muted:#58687d;--line:#e0e5eb;--red:#df3d43;--nav:#102039;--green:#047860}
+body{margin:0;background:#f4f6f9;color:var(--ink);font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--red)}
+button,select{border:1px solid #d6dee7;background:white;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:background .15s}
+button:hover,select:hover{background:#edf1f6}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #218bd4;outline-offset:2px}
+svg.icon{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+.wrap{max-width:1460px;width:92%;margin:auto}
+header{background:var(--nav);color:white}
+header .wrap,.row,.brand,nav,.tools,.group,.metricLabel,.legend,.title,.stack{display:flex;align-items:center;gap:12px}
+.row,.title{justify-content:space-between}
+header .wrap{height:68px;gap:6%}
+.brand{font-size:23px;letter-spacing:-.9px;font-weight:730;gap:10px}
+nav{height:100%;gap:25px}
+nav button{border:0;color:#bcc8d7;background:none;height:100%;border-radius:0;position:relative;padding:0 5px;font-size:14px}
+nav button:hover{background:#23344c}
+nav .active{color:white}
+nav .active:after{content:"";position:absolute;bottom:0;width:100%;height:3px;background:#ff6264;left:0}
+header .tag{margin-left:auto;color:#d4deeb;font-size:12px;letter-spacing:.2px;border:1px solid #425069;border-radius:20px;padding:5px 11px}
+.tag:before{content:"";display:inline-block;background:#66d5bf;border-radius:50%;width:7px;height:7px;margin-right:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:-1.15px;line-height:1.25}
+h2{font-size:17px;letter-spacing:-.43px;display:flex;align-items:center;gap:9px}
+h3{font-size:15px;margin-bottom:6px}
+.title{padding:26px 0 21px}
+.title p{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:13px}
+p,.sub,small{color:var(--muted)}
+.primary{background:var(--nav);color:white;border-color:var(--nav);padding:10px 15px}
+.primary:hover{background:#2f425d}
+#reset{background:none;border:none;color:var(--muted)}
+#reset:hover{color:var(--red)}
+.grid{display:grid;grid-template-columns:clamp(270px,23vw,330px) minmax(0,1fr);gap:21px;align-items:start}
+.card{border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 2px 4px #263e5e05;overflow:hidden}
+aside{padding:21px 22px}
+aside h2{padding-bottom:18px;border-bottom:1px solid var(--line)}
+label,.field{font-weight:600;font-size:14px}
+.step button{width:33px;height:33px;padding:0}
+.step{display:flex;align-items:center;gap:14px}
+.step b{font-size:20px}
+.control{margin-top:17px}
+.control .row{margin-bottom:10px}
+output{font-size:13px;font-weight:650;color:#bf323b;background:#fff0f0;padding:3px 8px;border-radius:6px}
+input[type=range]{display:block;appearance:none;width:100%;height:5px;margin:16px 0 9px;border-radius:10px;background:linear-gradient(to right,var(--red) var(--pct),#e5eaf0 var(--pct))}
+input::-webkit-slider-thumb{appearance:none;border-radius:100%;height:16px;width:16px;background:var(--red);border:2px solid white;box-shadow:0 0 0 1px #cf4145,0 2px 4px #172d4733}
+.ends{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.goals{border-top:1px solid var(--line);padding-top:18px;margin-top:17px}
+.goals label{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);margin-top:10px;cursor:pointer;font-size:13px}
+.goals input{width:16px;height:16px;margin:0}
+.goals label:has(:checked){border-color:#ed7e81;background:#fff6f6}
+.goals p{font-size:12px;margin-top:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:17px}
+.metric{padding:16px 18px}
+.metricLabel{font-size:13px;color:#495a70;gap:8px;font-weight:550}
+.metricLabel svg{color:#536985}
+.value{font-weight:700;font-size:32px;letter-spacing:-1.1px;margin:4px 0 5px;line-height:1.25}
+.value span{font-size:16px;color:var(--muted);font-weight:500;letter-spacing:0}
+.delta{font-size:12px;color:var(--muted)}
+.delta b{color:var(--green);font-weight:650;margin-right:4px}
+.delta .bad{color:#bf323b}
+.mapbar{padding:13px 17px;flex-wrap:wrap}
+.segment{display:flex;padding:3px;background:#eef1f5;border-radius:9px;gap:2px}
+.segment button{font-size:12px;color:var(--muted);padding:6px 12px;background:none;border:0;border-radius:6px}
+.segment .active{color:var(--ink);background:white;box-shadow:0 1px 4px #263c5426}
+select{font-size:12px;padding:7px}
+#map{position:relative;isolation:isolate;height:clamp(365px,30vw,465px);background:#e9ebe5;border-block:1px solid #dbe1e6}
+#map>svg,#map canvas,#pins{position:absolute;inset:0;width:100%;height:100%}
+#pins{pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;padding:0;pointer-events:auto;border:1.5px solid #7b889a;background:#fff;color:#394c62;box-shadow:0 2px 5px #172a4635;font-size:12px;font-weight:700}
+.pin.on{width:36px;height:36px;background:#df333d;border:2.5px solid white;color:white;box-shadow:0 3px 7px #4b21354d,0 0 0 7px #e2383c21}
+.pin.on:before,.cross:before{content:"";width:58%;height:58%;background:white;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.pin.on span{position:absolute;left:calc(100% + 4px);background:#16243b;color:white;font-size:11px;line-height:18px;padding:0 5px;border-radius:5px}
+.pin:hover,.pin.selected{outline:3px solid #172a46;outline-offset:2px;z-index:4}
+.place{position:absolute;transform:translate(-50%,-50%);font-size:clamp(9px,.8vw,12px);font-weight:700;color:#4b5963;letter-spacing:1.3px;text-shadow:0 1px 2px white,0 -1px 2px white,1px 0 2px white;white-space:nowrap;text-transform:uppercase}
+.legend{font-size:12px;padding:14px 17px;color:var(--muted);flex-wrap:wrap;gap:20px}
+.legend span{display:flex;align-items:center;gap:7px}
+.cross,.dot{width:15px;height:15px;border-radius:100%;display:grid;place-items:center;background:#df333d}
+.dot{background:white;border:1.6px solid #7b889a;width:13px;height:13px}
+#key{margin-left:auto}
+#scale{width:85px;height:8px;border-radius:4px;background:linear-gradient(90deg,#f5eee0,#ffc161,#fa6351,#cc154c)}
+#inspect{border-top:1px solid var(--line);background:#f7fafc;padding:10px 16px;font-size:13px}
+#inspect button{padding:3px}
+.rec{display:flex;align-items:center;gap:15px;padding:19px 21px;margin-top:18px}
+.rec p{font-size:13px;margin-top:3px}
+.rec>button{margin-left:auto;flex-shrink:0}
+.badge{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#e5f7f2;color:#06795f;flex-shrink:0}
+.badge svg{width:23px;height:23px}
+footer{padding:22px 0 30px;color:var(--muted);font-size:12px;text-align:center}
+.panel{padding:23px;margin-bottom:18px}
+.panel h2{margin-bottom:10px;font-size:19px}
+.panel p{line-height:1.65;margin:8px 0;max-width:94ch}
+.panel .row{flex-wrap:wrap}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;margin:12px 0}
+th,td{padding:10px;border-bottom:1px solid var(--line)}
+th{background:#f5f7fa;font-weight:600;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td.good{color:var(--green)}td.bad{color:#bf323b}
+.chart{display:grid;grid-template-columns:140px 1fr 1fr;align-items:center;gap:9px;font-size:12px;margin:10px 0}
+.bar{height:22px;background:#f0f3f6;position:relative;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#bfcbdc}
+.bar.best i{background:#ffa8a5}
+.bar b{position:absolute;left:8px;top:2px}
+.eq{font:14px/1.7 ui-monospace,monospace;padding:13px;background:#f4f7fb;border-radius:8px;overflow-wrap:anywhere}
+#method{max-width:950px;margin:auto}
+[hidden]{display:none!important}
+@media(max-width:1060px){.wrap{width:95%}.grid{gap:14px}.metrics{gap:9px}.metric{padding:13px}.metricLabel{font-size:12px}.delta{font-size:11px}.legend{gap:10px}.mapbar{padding:10px}.tools{gap:6px}.rec{flex-wrap:wrap}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}aside h2{border:0;padding:0}.control{margin:0}.goals{border:0;padding:0;margin:0}.goals p{display:none}.goals label{padding:6px}.rec>button{margin:0}header .tag{display:none}.wrap{width:94%}header .wrap{justify-content:space-between}.title{padding:17px 0}.metric{padding:14px}.chart{grid-template-columns:100px 1fr 1fr}}
+@media(max-width:630px){header .wrap{height:auto;display:block;padding-top:13px}.brand{font-size:20px}nav{height:47px;justify-content:space-between;gap:3px}nav button{font-size:13px}.title{align-items:start}.title p{font-size:11px}.title .tools button{font-size:0;gap:0;padding:9px}.grid{gap:12px}aside{padding:15px;gap:16px 13px}.field,label{font-size:12px}aside h2{font-size:15px}.step{gap:6px}.step b{font-size:16px}.step button{width:25px;height:27px}.control .row{gap:2px;flex-wrap:wrap}.ends{font-size:10px}output{font-size:11px;padding:2px 4px}.goals{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.goals .field{grid-column:1/-1}.goals label:last-of-type{grid-column:1/-1}.goals label{margin:0;font-size:11px}.metrics{gap:5px;margin-bottom:10px}.metric{padding:10px 7px}.metricLabel{font-size:11px;min-height:32px;line-height:1.2}.metricLabel svg,.badge{display:none}.value{font-size:22px}.value span{font-size:11px}.delta{font-size:10px}.delta b{display:block}.mapbar h2{font-size:15px}.mapbar .tools{width:100%;justify-content:space-between}.segment button{padding:6px 8px}#map{height:315px}.pin.on{width:28px;height:28px}.place{font-size:8px;letter-spacing:0}.legend{padding:11px;font-size:11px}#key{margin:0}.rec,.panel{padding:15px}.panel p{font-size:13px}.chart{grid-template-columns:76px 1fr 1fr;font-size:11px}}
+.strip{display:flex;border-radius:7px;overflow:hidden;height:14px;margin-top:20px}
+.strip span{border-right:1px solid white}
+@media(min-width:901px) and (max-height:810px){.title{padding:15px 0}header .wrap{height:57px}.metric{padding:10px 15px}.metrics{margin-bottom:12px}aside{padding:16px 18px}.control{margin-top:14px}.goals{margin-top:14px;padding-top:12px}.goals label{margin-top:7px}.goals p{margin-top:7px}#map{height:clamp(302px,43vh,350px)}.mapbar{padding:9px 15px}.legend{padding:11px 15px}}
+</style>
+<header><div class="wrap">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ef434d"/><path fill="white" d="M13 5h8v8h8v8h-8v8h-8v-8H5v-8h8Z"/><path d="M4 17h8l3-5 4 10 3-5h8" fill="none" stroke="#ef434d" stroke-width="2"/></svg>RescueGrid</div>
+<nav aria-label="View"><button data-page="planner" class="active" data-i="map">Planner</button><button data-page="analysis" data-i="chart">Analysis</button><button data-page="method" data-i="book">Method</button></nav>
+<span class="tag">Synthetic simulation</span>
+</div></header>
+<main class="wrap">
+<div class="title"><div><h1>Deployment planner</h1><p id="subtitle"></p></div><div class="tools"><button id="reset" title="Reset scenario" aria-label="Reset scenario" data-i="reset">Reset</button><button class="primary" id="export" aria-label="Export results CSV" title="Export results CSV" data-i="download">Export CSV</button></div></div>
+<section id="planner">
+<div class="grid">
+<aside class="card">
+<h2 data-i="sliders">Scenario controls</h2>
+<div class="control"><div class="row"><span class="field">Ambulances</span><div class="step"><button id="less" aria-label="Remove ambulance" data-i="minus"></button><b id="fleet"></b><button id="more" aria-label="Add ambulance" data-i="plus"></button></div></div></div>
+<div class="control"><div class="row"><label for="traffic">Traffic delay</label><output for="traffic"></output></div><input type="range" id="traffic" min="1" max="2" step="0.05"><div class="ends"><span>Free flow</span><span>2× travel time</span></div></div>
+<div class="control"><div class="row"><label for="busy">Unit busy probability</label><output for="busy"></output></div><input type="range" id="busy" min="0" max="0.5" step="0.01"><div class="ends"><span>0%</span><span>50%</span></div></div>
+<div class="control"><div class="row"><label for="east">East bank demand</label><output for="east"></output></div><input type="range" id="east" min="0.5" max="2" step="0.05"><div class="ends"><span>0.5×</span><span>2×</span></div></div>
+<div class="goals"><div class="field">Optimization goal</div>
+<label><input type="radio" value="mean" name="goal">Lowest average time</label>
+<label><input type="radio" value="worst" name="goal">Lowest worst-zone time</label>
+<label><input type="radio" value="balance" name="goal">Balance · 1% mean limit</label><p id="hint"></p></div>
+</aside>
+<div><div class="metrics" id="metrics"></div>
+<div class="card">
+<div class="row mapbar"><h2 data-i="map">Deployment map</h2><div class="tools">
+<div class="segment"><button class="active" data-plan="best">Optimized</button><button data-plan="base">Baseline</button></div>
+<select id="layer" aria-label="Map layer"><option value="demand">Call demand</option><option value="time">Response time</option></select>
+</div></div>
+<div id="map" aria-label="Schematic of Port Alder. Select a station for district results."><svg id="land" viewBox="0 0 1200 900" preserveAspectRatio="none"></svg><canvas id="heat" width="600" height="450"></canvas><svg id="roads" viewBox="0 0 1200 900" preserveAspectRatio="none"></svg><div id="pins"></div></div>
+<div class="legend"><span><i class="cross"></i>Deployed unit</span><span><i class="dot"></i>Candidate site</span><span id="key"><b id="low">Low</b><i id="scale"></i><b id="high">High</b></span></div>
+<div class="row" id="inspect" hidden></div>
+</div></div>
+</div>
+<div class="card rec"><span class="badge" data-i="target"></span><div id="rec"></div><button id="details">View analysis →</button></div>
+</section>
+<section id="analysis" hidden></section>
+<section id="method" hidden>
+<article class="panel card"><h2>What decision does this model support?</h2>
+<p>Choose temporary standby posts for a single shift in fictional Port Alder. Place one ambulance at each of k distinct sites from A through L. All sites have identical costs. The baseline stations units in the k districts with the largest share of calls, breaking ties alphabetically. This simple heuristic ignores backup coverage and geography.</p>
+<p>We evaluate all feasible subsets. The average goal minimizes demand-weighted expected minutes (a probabilistic p-median). The worst-zone goal minimizes the largest expected time across the 108 zones (a probabilistic p-center). The balance option minimizes worst-zone time subject to a mean at most 1.01 times the minimum mean. The 1% budget is an illustrative policy preference. Ties within numerical precision use the other goal, then site letters. Worst-zone time measures geographic disparity at the slow end. It cannot establish demographic fairness.</p></article>
+<article class="panel card"><h2>Street network and demand</h2><p>Each of 12 districts has nine call zones. Coordinates are cell centers, starting at (0.5, 0.5) in the northwest. Roads run horizontally and vertically between neighbors, with each link 0.85 km. The only east–west links across x = 6 are bridges at y = 1.5, 4.5 and 7.5. The map stretches the schematic to fit. Minor streets and parks are illustrative. Every candidate sits on a bridge row, so no trip from a post incurs an extra river detour here.</p>
+<p>On the same bank, distance in links is |Δx| + |Δy|. Across the river, replace |Δy| with the smallest |y₁ − b| + |y₂ − b| over bridge rows b. Every crossing needs a bridge and this lower bound can be reached by a direct path via that bridge.</p>
+<p>Generate relative demand with four hypothetical clusters. Let G(a,b,s) = exp(−((x−a)² + (y−b)²)/(2s²)). Round the following to the nearest integer.</p>
+<div class="eq">4 + 40 G(4,3.5,1.55) + 35 G(1,7,1.2) + 27 G(9,3,1.6) + 20 G(10,8,1)</div>
+<p>Multiply eastern weights by the demand slider, then normalize all weights to sum to one. This changes the call mix while holding busy probability fixed. Map colors interpolate zone values for display. Demand colors are relative to the current peak.</p></article>
+<article class="panel card"><h2>Dispatch and uncertainty</h2><p>Each call independently samples a zone. Every unit is independently busy with probability q. Dispatch the closest available unit. If all units are busy, assume a 60-minute external response. At 36 km/h before congestion, travel over d links takes 0.85d × 60/36 minutes. The traffic multiplier m affects travel only. Add one minute for mobilization.</p>
+<div class="eq">tᵢⱼ = 1 + 0.85 dᵢⱼ × (60/36) m<br>Eᵢ = Σⱼ (1−q) qʲ⁻¹ tᵢⱼ + 60 qᵏ<br>Mean = Σᵢ wᵢ Eᵢ &nbsp; · &nbsp; Worst = maxᵢ Eᵢ</div>
+<p>Rank j starts at 1 in nearest-first order for zone i. The jth unit responds exactly when the first j−1 are busy and it is free. The probabilities sum to 1 including the all-busy event. For coverage, replace each time with 1 if it is at most eight minutes and 0 otherwise, including the fallback. Eight minutes is an illustrative benchmark.</p>
+<p>In Analysis, 50,000 simulated calls use the same zone and site availability draws for each policy (Mulberry32, seed 20261226). The paired mean difference ± 1.96 sample standard errors measures simulation noise only. Optimization uses exact probabilities. An independent graph and availability check is included in the project package.</p></article>
+<article class="panel card"><h2>Limits and credits</h2><p>These synthetic assumptions describe a teaching example. Coordinated surges, queues, real routes, hospital turnaround, shift costs and relocation time are omitted. A shared busy probability may understate gaps during correlated demand. Real decisions would need locally validated travel and dispatch data. Do not use this tool to dispatch emergency services.</p>
+<p>All inputs and illustrations are synthetic. Methods use shortest paths, exhaustive facility location search, geometric probabilities and paired Monte Carlo sampling. OpenAI Codex generated the model, interface, tests and documentation. Reproduction steps, verification results and disclosure details are included in the package.</p><button id="zones" data-i="download">Download zone data CSV</button></article>
+</section>
+<footer>Port Alder is fictional. Educational simulation only · No live dispatch data</footer>
+</main>
+<script>
+<!--model.js-->
+<!--app.js-->
+</script>
+</html>
