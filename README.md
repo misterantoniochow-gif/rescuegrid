@@ -35,6 +35,4 @@ python3 verify.py
 
 Both scripts print PASS if their assertions hold. For intentional input changes, `node test.js --write` regenerates the two CSV files. Adapt regression expectations and the separate Python model if changing the assumptions. The Monte Carlo check uses 50,000 paired calls and seed 20261226. The optimizer itself uses no randomness.
 
-## Scope and attribution
 
-This is a fictional educational model. Do not use it for operational decisions. All geography, inputs and artwork were generated for the project. There are no patient records, live feeds, third-party maps or empirical performance claims. The baseline is hypothetical. See REPORT.md for methodology and OpenAI Codex disclosure.
